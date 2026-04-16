@@ -1,0 +1,13 @@
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.db
+*.exe
+*.dll
+*.pdb
+*.cache
+*.log
+.idea/
+*.DotSettings
