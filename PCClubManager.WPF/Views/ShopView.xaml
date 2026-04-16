@@ -1,0 +1,135 @@
+<UserControl x:Class="PCClubManager.WPF.Views.ShopView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:PCClubManager.WPF.Models"
+             Background="{StaticResource BackDark}">
+    <Grid Margin="0,4,0,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="320"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Каталог -->
+        <Border Grid.Column="0" Background="{StaticResource BackCard}" CornerRadius="10" Padding="12" Margin="0,0,14,0"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <DockPanel>
+                <Border DockPanel.Dock="Bottom" Background="{StaticResource BackDark}" CornerRadius="8" Padding="10" Margin="0,12,0,0">
+                    <WrapPanel VerticalAlignment="Center">
+                        <TextBlock Text="Новый товар" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBox x:Name="TxtProdName" Width="120" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="CmbProdCat" Width="96" Margin="0,0,6,0" SelectedIndex="0">
+                            <ComboBoxItem Content="Напитки"/><ComboBoxItem Content="Снеки"/><ComboBoxItem Content="Еда"/><ComboBoxItem Content="Другое"/>
+                        </ComboBox>
+                        <TextBox x:Name="TxtProdPrice" Width="64" Margin="0,0,6,0"/>
+                        <TextBox x:Name="TxtProdStock" Width="52" Margin="0,0,8,0"/>
+                        <Button Content="На склад" Style="{StaticResource AccentButton}" Padding="12,6" Click="BtnAdd_Click"/>
+                    </WrapPanel>
+                </Border>
+
+                <TabControl x:Name="Tabs" BorderThickness="0" Background="Transparent">
+                    <TabItem Header="Товары">
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBlock DockPanel.Dock="Top" Text="Двойной щелчок по строке — добавить в корзину" FontSize="11"
+                                       Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8"/>
+                            <DockPanel DockPanel.Dock="Top" LastChildFill="True" Margin="0,0,0,10">
+                                <TextBlock DockPanel.Dock="Left" Text="Каталог" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBox x:Name="TxtProductSearch" Width="220" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                                         TextChanged="TxtProductSearch_TextChanged"/>
+                            </DockPanel>
+                            <DataGrid x:Name="ProductsGrid" MouseDoubleClick="ProductsGrid_MouseDoubleClick"
+                                      CanUserSortColumns="False" EnableRowVirtualization="True" EnableColumnVirtualization="True">
+                                <DataGrid.GroupStyle>
+                                    <GroupStyle>
+                                        <GroupStyle.HeaderTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{StaticResource BackDark}" BorderBrush="{StaticResource BorderBrush}"
+                                                        BorderThickness="0,0,0,1" Padding="10,8" Margin="0,6,0,0">
+                                                    <TextBlock FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource Accent}">
+                                                        <Run Text="Группа: "/>
+                                                        <Run Text="{Binding Name}"/>
+                                                    </TextBlock>
+                                                </Border>
+                                            </DataTemplate>
+                                        </GroupStyle.HeaderTemplate>
+                                    </GroupStyle>
+                                </DataGrid.GroupStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTemplateColumn Header="Группа" Width="120">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{StaticResource PillGroupBg}" CornerRadius="10" Padding="10,4"
+                                                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{StaticResource TextPrimary}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Кол-во" Binding="{Binding StockQuantity}" Width="72"/>
+                                    <DataGridTextColumn Header="Стоимость" Binding="{Binding Price, StringFormat='{}{0:N0} ₽'}" Width="100"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="Услуги">
+                        <TextBlock Text="Услуги не подключены к каталогу" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextSecondary}" Margin="24"/>
+                    </TabItem>
+                    <TabItem Header="Комбо">
+                        <TextBlock Text="Комбо-наборы не настроены" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextSecondary}" Margin="24"/>
+                    </TabItem>
+                </TabControl>
+            </DockPanel>
+        </Border>
+
+        <!-- Корзина и оплата (наличные / карта) -->
+        <Border Grid.Column="1" Background="{StaticResource BackCard}" CornerRadius="10" Padding="16"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <DockPanel LastChildFill="True">
+                <TextBlock DockPanel.Dock="Top" Text="Корзина" FontSize="13" FontWeight="SemiBold"/>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                    <UniformGrid Rows="1" Columns="2" Margin="0,0,0,12">
+                        <ToggleButton x:Name="PayCash" Style="{StaticResource PaymentTile}" Content="Наличные" IsChecked="True" Checked="PayMode_Checked"/>
+                        <ToggleButton x:Name="PayCard" Style="{StaticResource PaymentTile}" Content="Карта" Checked="PayMode_Checked"/>
+                    </UniformGrid>
+                    <Button x:Name="BtnPay" Content="Оплатить 0 ₽" Style="{StaticResource AccentButton}" Height="48" FontSize="15" Click="BtnPay_Click"/>
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                    <ItemsControl x:Name="CartList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:ShopCartLine}">
+                                <Border Background="{StaticResource BackDark}" CornerRadius="8" Padding="10" Margin="0,0,0,8"
+                                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="52"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Product.Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                <TextBlock Text="{Binding Product.Price, StringFormat='{}{0:N0} ₽'}" FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                                                <TextBlock Text=" за шт." FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <TextBox Grid.Column="1" Text="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" Margin="6,0,0,0"
+                                                 VerticalAlignment="Center" TextAlignment="Center" TextChanged="CartQty_TextChanged"/>
+                                        <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding LineTotal, StringFormat='{}{0:N0} ₽'}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                            <Button Content="Удалить" Style="{StaticResource GhostButton}" Padding="8,4" Margin="0,6,0,0" FontSize="11"
+                                                    Click="CartRemove_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,28 @@
+<UserControl x:Class="PCClubManager.WPF.Views.TariffsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource BackDark}">
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <TextBox x:Name="TxtName" Width="140" Margin="0,0,4,0"/>
+            <ComboBox x:Name="CmbZone" Width="130" Margin="0,0,4,0"/>
+            <TextBox x:Name="TxtPrice" Width="70" Margin="0,0,4,0"/>
+            <CheckBox x:Name="ChkNight" Content="Ночной" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" Margin="4,0,8,0"/>
+            <TextBox x:Name="TxtPkgH" Width="55" Margin="0,0,4,0"/>
+            <TextBox x:Name="TxtPkgP" Width="70" Margin="0,0,4,0"/>
+            <Button Content="Добавить" Style="{StaticResource SuccessButton}" Margin="0,0,4,0" Click="BtnAdd_Click"/>
+            <Button Content="Удалить" Style="{StaticResource DangerButton}" Click="BtnDel_Click"/>
+        </WrapPanel>
+        <DataGrid x:Name="Grid">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="40"/>
+                <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Зона" Binding="{Binding ZoneName}" Width="100"/>
+                <DataGridTextColumn Header="₽/час" Binding="{Binding PricePerHour, StringFormat='{}{0:N0}'}" Width="70"/>
+                <DataGridCheckBoxColumn Header="Ночной" Binding="{Binding IsNight}" Width="65"/>
+                <DataGridTextColumn Header="Пакет(ч)" Binding="{Binding PackageHours}" Width="70"/>
+                <DataGridTextColumn Header="Пакет(₽)" Binding="{Binding PackagePrice, StringFormat='{}{0:N0}'}" Width="70"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

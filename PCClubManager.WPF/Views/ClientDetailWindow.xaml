@@ -1,0 +1,47 @@
+<Window x:Class="PCClubManager.WPF.Views.ClientDetailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Клиент"
+        Width="520" Height="620"
+        MinWidth="440" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackDark}"
+        ResizeMode="CanResizeWithGrip">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource BackCard}" CornerRadius="10" Padding="16" Margin="0,0,0,12"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <StackPanel>
+                <TextBlock x:Name="TxtName" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock x:Name="TxtLogin" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,6,0,0"/>
+                <TextBlock x:Name="TxtPhone" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0"/>
+                <TextBlock x:Name="TxtBalance" FontSize="15" Margin="0,12,0,0"/>
+                <TextBlock x:Name="TxtMeta" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Background="{StaticResource BackCard}" CornerRadius="10" Padding="12" Margin="0,0,0,12"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="История операций" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8"/>
+                <DataGrid x:Name="GridTx" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                          CanUserSortColumns="False" HeadersVisibility="Column" MaxHeight="360">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Дата" Binding="{Binding CreatedAt, StringFormat=dd.MM.yy HH:mm}" Width="110"/>
+                        <DataGridTextColumn Header="Тип" Binding="{Binding TypeName}" Width="90"/>
+                        <DataGridTextColumn Header="Сумма" Binding="{Binding Amount, StringFormat='{}{0:N0}₽'}" Width="80"/>
+                        <DataGridTextColumn Header="Способ" Binding="{Binding MethodName}" Width="80"/>
+                        <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <Button Grid.Row="2" Content="Закрыть" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Padding="20,8" Click="BtnClose_Click"/>
+    </Grid>
+</Window>

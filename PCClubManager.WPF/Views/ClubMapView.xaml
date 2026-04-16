@@ -1,0 +1,14 @@
+<UserControl x:Class="PCClubManager.WPF.Views.ClubMapView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource BackDark}">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource BackCard}" CornerRadius="10" Padding="12,10" Margin="0,0,0,14"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <StackPanel x:Name="StatusStrip" Orientation="Horizontal"/>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <WrapPanel x:Name="PcGrid" Margin="0,2,0,8"/>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

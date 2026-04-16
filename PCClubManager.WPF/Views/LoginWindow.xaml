@@ -1,0 +1,34 @@
+<Window x:Class="PCClubManager.WPF.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SmartShell — Вход"
+        Width="460" Height="420"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="{StaticResource BackDark}">
+
+    <Border Background="{StaticResource BackPanel}" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+            Margin="30,20" Padding="40,25">
+        <Border.Effect>
+            <DropShadowEffect Color="#FF000000" BlurRadius="28" ShadowDepth="0" Opacity="0.55"/>
+        </Border.Effect>
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="SMART SHELL" FontSize="24" FontWeight="Bold"
+                       Foreground="{StaticResource Accent}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+            <TextBlock Text="Управление компьютерным клубом" FontSize="12"
+                       Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" Margin="0,0,0,25"/>
+
+            <TextBlock Text="Логин" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+            <TextBox x:Name="TxtUsername" FontSize="14" Height="36"/>
+
+            <TextBlock Text="Пароль" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,16,0,6"/>
+            <PasswordBox x:Name="TxtPassword" FontSize="14" Height="36"/>
+
+            <Button x:Name="BtnLogin" Content="Войти" Style="{StaticResource AccentButton}"
+                    Height="42" Margin="0,24,0,0" FontSize="14" Click="BtnLogin_Click"/>
+
+            <TextBlock x:Name="LblError" Text="" Foreground="{StaticResource Danger}"
+                       HorizontalAlignment="Center" Margin="0,12,0,0" FontSize="12"/>
+        </StackPanel>
+    </Border>
+</Window>

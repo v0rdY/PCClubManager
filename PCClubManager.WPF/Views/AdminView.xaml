@@ -1,0 +1,69 @@
+<UserControl x:Class="PCClubManager.WPF.Views.AdminView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource BackDark}">
+    <DockPanel>
+        <TabControl Background="{StaticResource BackDark}" Foreground="{StaticResource TextPrimary}">
+            <!-- Users -->
+            <TabItem Header="Пользователи">
+                <DockPanel Background="{StaticResource BackDark}">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
+                        <Button Content="Вкл/Выкл" Style="{StaticResource GhostButton}" Margin="0,0,4,0" Click="BtnToggle_Click"/>
+                        <Button Content="Сменить роль" Style="{StaticResource AccentButton}" Click="BtnRole_Click"/>
+                    </WrapPanel>
+                    <DataGrid x:Name="GridUsers">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="40"/>
+                            <DataGridTextColumn Header="Логин" Binding="{Binding Username}" Width="100"/>
+                            <DataGridTextColumn Header="Имя" Binding="{Binding FullName}" Width="*"/>
+                            <DataGridTextColumn Header="Роль" Binding="{Binding RoleName}" Width="85"/>
+                            <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="110"/>
+                            <DataGridTextColumn Header="Баланс" Binding="{Binding Balance, StringFormat='{}{0:N0}₽'}" Width="75"/>
+                            <DataGridTextColumn Header="Активен" Binding="{Binding ActiveText}" Width="65"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <!-- Zones -->
+            <TabItem Header="Зоны">
+                <DockPanel Background="{StaticResource BackDark}">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
+                        <TextBox x:Name="TxtZoneName" Width="140" Margin="0,0,4,0"/>
+                        <TextBox x:Name="TxtZoneRate" Width="70" Margin="0,0,4,0"/>
+                        <TextBox x:Name="TxtZoneColor" Width="80" Text="#3498db" Margin="0,0,4,0"/>
+                        <Button Content="Добавить" Style="{StaticResource SuccessButton}" Click="BtnAddZone_Click"/>
+                    </WrapPanel>
+                    <DataGrid x:Name="GridZones">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="40"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="₽/час" Binding="{Binding HourlyRate, StringFormat='{}{0:N0}'}" Width="75"/>
+                            <DataGridTextColumn Header="Цвет" Binding="{Binding Color}" Width="80"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <!-- Computers -->
+            <TabItem Header="Компьютеры">
+                <DockPanel Background="{StaticResource BackDark}">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,4,0,4">
+                        <TextBox x:Name="TxtPCName" Width="110" Margin="0,0,4,0"/>
+                        <ComboBox x:Name="CmbPCZone" Width="120" Margin="0,0,4,0"/>
+                        <TextBox x:Name="TxtPCSpecs" Width="200" Margin="0,0,4,0"/>
+                        <Button Content="Добавить" Style="{StaticResource SuccessButton}" Margin="0,0,4,0" Click="BtnAddPC_Click"/>
+                        <Button Content="Удалить" Style="{StaticResource DangerButton}" Click="BtnDelPC_Click"/>
+                    </WrapPanel>
+                    <DataGrid x:Name="GridPCs">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="40"/>
+                            <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="90"/>
+                            <DataGridTextColumn Header="Зона" Binding="{Binding ZoneName}" Width="90"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusName}" Width="95"/>
+                            <DataGridTextColumn Header="Характеристики" Binding="{Binding Specs}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

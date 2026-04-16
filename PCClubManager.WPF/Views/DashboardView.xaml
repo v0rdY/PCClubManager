@@ -1,0 +1,19 @@
+<UserControl x:Class="PCClubManager.WPF.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource BackDark}">
+
+    <DockPanel>
+        <TextBlock x:Name="LblShiftInfo" DockPanel.Dock="Top" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="2,0,0,12"/>
+
+        <ScrollViewer DockPanel.Dock="Top" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                      Margin="0,0,0,12">
+            <StackPanel x:Name="CardsPanel" Orientation="Horizontal"/>
+        </ScrollViewer>
+
+        <Border DockPanel.Dock="Top" Background="{StaticResource BackCard}" CornerRadius="10" Padding="12,10" Margin="0,0,0,14"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <StackPanel x:Name="StatusStrip" Orientation="Horizontal"/>
+        </Border>
+    </DockPanel>
+</UserControl>
