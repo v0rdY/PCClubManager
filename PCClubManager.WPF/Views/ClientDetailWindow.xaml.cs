@@ -64,5 +64,12 @@ public partial class ClientDetailWindow : Window
         }
     }
 
+    private async void BtnDeposit_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new QuickDepositWindow(_userId) { Owner = this };
+        if (dlg.ShowDialog() == true)
+            await LoadAsync();
+    }
+
     private void BtnClose_Click(object sender, RoutedEventArgs e) => Close();
 }

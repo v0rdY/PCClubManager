@@ -54,6 +54,21 @@ public class ShiftRepository
             ORDER BY s.start_time DESC");
     }
 
+    public async Task<IEnumerable<Shift>> GetByStartTimeRange(DateTime startInclusive, DateTime endExclusive)
+    {
+        using var conn = DatabaseManager.GetConnection();
+        return await conn.QueryAsync<Shift>(@"
+            SELECT s.*, u.full_name AS AdminName
+            FROM shifts s JOIN users u ON u.id = s.admin_id
+            WHERE s.start_time >= @from AND s.start_time < @to
+            ORDER BY s.start_time DESC",
+            new
+            {
+                from = startInclusive.ToString("yyyy-MM-dd HH:mm:ss"),
+                to = endExclusive.ToString("yyyy-MM-dd HH:mm:ss")
+            });
+    }
+
     public async Task<Shift> GetShiftWithRevenue(int shiftId)
     {
         using var conn = DatabaseManager.GetConnection();

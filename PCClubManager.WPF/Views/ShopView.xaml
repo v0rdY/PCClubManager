@@ -37,36 +37,51 @@
                                          TextChanged="TxtProductSearch_TextChanged"/>
                             </DockPanel>
                             <DataGrid x:Name="ProductsGrid" MouseDoubleClick="ProductsGrid_MouseDoubleClick"
-                                      CanUserSortColumns="False" EnableRowVirtualization="True" EnableColumnVirtualization="True">
+                                      IsReadOnly="True"
+                                      CanUserSortColumns="False"
+                                      EnableRowVirtualization="False"
+                                      EnableColumnVirtualization="False">
                                 <DataGrid.GroupStyle>
                                     <GroupStyle>
-                                        <GroupStyle.HeaderTemplate>
-                                            <DataTemplate>
-                                                <Border Background="{StaticResource BackDark}" BorderBrush="{StaticResource BorderBrush}"
-                                                        BorderThickness="0,0,0,1" Padding="10,8" Margin="0,6,0,0">
-                                                    <TextBlock FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource Accent}">
-                                                        <Run Text="Группа: "/>
-                                                        <Run Text="{Binding Name}"/>
-                                                    </TextBlock>
-                                                </Border>
-                                            </DataTemplate>
-                                        </GroupStyle.HeaderTemplate>
+                                        <GroupStyle.Panel>
+                                            <ItemsPanelTemplate>
+                                                <DataGridRowsPresenter/>
+                                            </ItemsPanelTemplate>
+                                        </GroupStyle.Panel>
+                                        <GroupStyle.ContainerStyle>
+                                            <Style TargetType="GroupItem">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="GroupItem">
+                                                            <DockPanel Background="Transparent" LastChildFill="True">
+                                                                <Border DockPanel.Dock="Top" Background="{StaticResource BackDark}"
+                                                                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                                                                        Padding="10,8" Margin="0,6,0,0" HorizontalAlignment="Stretch">
+                                                                    <TextBlock FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource Accent}">
+                                                                        <Run Text="Группа: "/>
+                                                                        <Run Text="{Binding Name, Mode=OneWay}"/>
+                                                                    </TextBlock>
+                                                                </Border>
+                                                                <ItemsPresenter/>
+                                                            </DockPanel>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </GroupStyle.ContainerStyle>
                                     </GroupStyle>
                                 </DataGrid.GroupStyle>
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
-                                    <DataGridTemplateColumn Header="Группа" Width="120">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <Border Background="{StaticResource PillGroupBg}" CornerRadius="10" Padding="10,4"
-                                                        HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{StaticResource TextPrimary}"/>
-                                                </Border>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Кол-во" Binding="{Binding StockQuantity}" Width="72"/>
-                                    <DataGridTextColumn Header="Стоимость" Binding="{Binding Price, StringFormat='{}{0:N0} ₽'}" Width="100"/>
+                                    <DataGridTextColumn Header="Название" Binding="{Binding Name, Mode=OneWay}" Width="*" MinWidth="160">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextWrapping" Value="Wrap"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Группа" Binding="{Binding Category, Mode=OneWay}" Width="120"/>
+                                    <DataGridTextColumn Header="Кол-во" Binding="{Binding StockQuantity, Mode=OneWay}" Width="72"/>
+                                    <DataGridTextColumn Header="Стоимость" Binding="{Binding Price, Mode=OneWay, StringFormat='{}{0:N0} ₽'}" Width="100"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>

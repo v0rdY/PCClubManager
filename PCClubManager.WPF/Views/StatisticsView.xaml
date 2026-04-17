@@ -29,14 +29,17 @@
                 </Border>
 
                 <TextBlock Text="История смен" FontSize="15" FontWeight="SemiBold" Margin="4,4,0,8"/>
-                <DataGrid x:Name="GridShifts" MaxHeight="420" VerticalScrollBarVisibility="Auto">
+                <DataGrid x:Name="GridShifts" MaxHeight="420" VerticalScrollBarVisibility="Auto"
+                          EnableColumnVirtualization="False">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="40"/>
-                        <DataGridTextColumn Header="Администратор" Binding="{Binding Admin}" Width="*"/>
-                        <DataGridTextColumn Header="Начало" Binding="{Binding Start}" Width="120"/>
-                        <DataGridTextColumn Header="Конец" Binding="{Binding End}" Width="120"/>
-                        <DataGridTextColumn Header="Длительность" Binding="{Binding Duration}" Width="100"/>
-                        <DataGridTextColumn Header="Выручка" Binding="{Binding Revenue}" Width="100"/>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="44"/>
+                        <DataGridTextColumn Header="Администратор" Binding="{Binding Admin}" Width="*" MinWidth="120"/>
+                        <DataGridTextColumn Header="Начало" Binding="{Binding Start}" Width="130"/>
+                        <DataGridTextColumn Header="Конец" Binding="{Binding End}" Width="130"/>
+                        <DataGridTextColumn Header="Длит." Binding="{Binding Duration}" Width="72"/>
+                        <DataGridTextColumn Header="Пополнения" Binding="{Binding Deposits}" Width="100"/>
+                        <DataGridTextColumn Header="Магазин" Binding="{Binding Shop}" Width="90"/>
+                        <DataGridTextColumn Header="Всего" Binding="{Binding Total}" Width="100"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </StackPanel>

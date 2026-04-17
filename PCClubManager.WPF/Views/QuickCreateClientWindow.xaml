@@ -1,6 +1,7 @@
 <Window x:Class="PCClubManager.WPF.Views.QuickCreateClientWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:PCClubManager.WPF.Helpers"
         Title="Создать клиента"
         Width="460" Height="480"
         WindowStartupLocation="CenterOwner"
@@ -39,7 +40,7 @@
 
         <StackPanel Grid.Row="4" Margin="0,0,0,10">
             <TextBlock Text="Телефон" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
-            <TextBox x:Name="TxtPhone" Height="34"/>
+            <TextBox x:Name="TxtPhone" Height="34" MaxLength="18" h:PhoneMask.IsEnabled="True"/>
         </StackPanel>
 
         <StackPanel Grid.Row="5" Margin="0,0,0,10">

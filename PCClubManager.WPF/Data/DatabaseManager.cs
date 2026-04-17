@@ -1,6 +1,7 @@
 using System.Data;
 using Microsoft.Data.Sqlite;
 using Dapper;
+using PCClubManager.WPF.Models;
 
 namespace PCClubManager.WPF.Data;
 
@@ -61,6 +62,34 @@ public static class DatabaseManager
     {
         await CreateSchema();
         await SeedData();
+        await BackfillShiftsIfEmpty();
+    }
+
+    private static async Task BackfillShiftsIfEmpty()
+    {
+        using var conn = GetConnection();
+        var shiftCount = await conn.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM shifts");
+        if (shiftCount > 0) return;
+
+        var adminId = await conn.QueryFirstOrDefaultAsync<int?>(@"
+            SELECT id FROM users WHERE role >= @op ORDER BY role DESC, id LIMIT 1",
+            new { op = (int)UserRole.Operator });
+        if (adminId is null || adminId < 1) return;
+
+        for (var day = 7; day >= 1; day--)
+        {
+            var date = DateTime.Today.AddDays(-day);
+            var shiftStart = date.AddHours(10);
+            var shiftEnd = date.AddHours(22);
+            await conn.ExecuteAsync(
+                "INSERT INTO shifts (admin_id, start_time, end_time, is_active) VALUES (@a, @s, @e, 0)",
+                new
+                {
+                    a = adminId.Value,
+                    s = shiftStart.ToString("yyyy-MM-dd HH:mm:ss"),
+                    e = shiftEnd.ToString("yyyy-MM-dd HH:mm:ss")
+                });
+        }
     }
 
     private static async Task CreateSchema()

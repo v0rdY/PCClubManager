@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using PCClubManager.WPF.Data.Repositories;
+using PCClubManager.WPF.Helpers;
 using PCClubManager.WPF.Models;
 
 namespace PCClubManager.WPF.Views;
@@ -20,7 +21,7 @@ public partial class QuickCreateClientWindow : Window
         var login = TxtLogin.Text.Trim();
         var password = TxtPassword.Password;
         var fullName = TxtFullName.Text.Trim();
-        var phone = TxtPhone.Text.Trim();
+        var phone = PhoneMaskHelper.ToStorage(TxtPhone.Text);
 
         if (string.IsNullOrEmpty(login) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(fullName))
         {

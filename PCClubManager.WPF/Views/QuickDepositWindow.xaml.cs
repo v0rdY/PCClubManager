@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using PCClubManager.WPF.Data.Repositories;
 using PCClubManager.WPF.Models;
@@ -12,13 +13,57 @@ public partial class QuickDepositWindow : Window
     private readonly UserRepository _users = new();
     private readonly BalanceService _balance = new();
     private readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly int? _preselectUserId;
     private User? _selected;
 
-    public QuickDepositWindow()
+    public QuickDepositWindow() : this(null)
     {
+    }
+
+    /// <param name="preselectUserId">Если задан — клиент выбирается сразу (например, из карточки клиента).</param>
+    public QuickDepositWindow(int? preselectUserId)
+    {
+        _preselectUserId = preselectUserId;
         InitializeComponent();
         _debounce.Tick += async (_, _) => { _debounce.Stop(); await RunSearch(); };
-        TxtClient.Focus();
+        Loaded += QuickDepositWindow_OnLoaded;
+    }
+
+    private async void QuickDepositWindow_OnLoaded(object sender, RoutedEventArgs e)
+    {
+        Loaded -= QuickDepositWindow_OnLoaded;
+        await RunSearch();
+        if (_preselectUserId is int pid)
+            await PreselectUserAsync(pid);
+        else
+            TxtClient.Focus();
+
+        if (_preselectUserId != null)
+            TxtAmount.Focus();
+    }
+
+    private async Task PreselectUserAsync(int userId)
+    {
+        var u = await _users.GetById(userId);
+        if (u == null)
+            return;
+
+        _selected = u;
+        LblSelected.Text = $"Выбран: {u.FullName} (баланс {u.Balance:N0}₽)";
+        LblSelected.Foreground = (Brush)FindResource("TextPrimary")!;
+        TxtClient.Text = u.Username;
+        await RunSearch();
+        if (LstClients.ItemsSource is System.Collections.IEnumerable enumerable)
+        {
+            foreach (var o in enumerable)
+            {
+                if (o is User row && row.Id == userId)
+                {
+                    LstClients.SelectedItem = row;
+                    break;
+                }
+            }
+        }
     }
 
     private void TxtClient_TextChanged(object sender, TextChangedEventArgs e)

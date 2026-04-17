@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using PCClubManager.WPF.Services;
 
 namespace PCClubManager.WPF.Views;
@@ -11,6 +12,13 @@ public partial class LoginWindow : Window
     {
         InitializeComponent();
         TxtUsername.Focus();
+    }
+
+    private void CredentialField_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        BtnLogin_Click(BtnLogin, new RoutedEventArgs());
     }
 
     private async void BtnLogin_Click(object sender, RoutedEventArgs e)

@@ -72,6 +72,7 @@ public partial class ShopView : UserControl
         var view = new ListCollectionView(new ObservableCollection<Product>(ordered));
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Product.Category)));
         ProductsGrid.ItemsSource = view;
+        view.Refresh();
     }
 
     private void TxtProductSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplyProductFilter();

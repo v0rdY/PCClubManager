@@ -25,13 +25,13 @@ public partial class StatisticsView : UserControl
     private List<ShiftGridRow> _lastShifts = new();
     private readonly Dictionary<string, string> _summaryForExport = new();
 
-    private sealed record ShiftGridRow(int Id, string Admin, string Start, string End, string Duration, string Revenue);
+    private sealed record ShiftGridRow(int Id, string Admin, string Start, string End, string Duration, string Deposits, string Shop, string Total);
 
     public StatisticsView()
     {
         InitializeComponent();
-        DtpFrom.SelectedDate = DateTime.Today.AddDays(-7);
-        DtpTo.SelectedDate = DateTime.Today.AddDays(1);
+        DtpFrom.SelectedDate = DateTime.Today.AddDays(-90);
+        DtpTo.SelectedDate = DateTime.Today;
         BuildCards();
         _ = LoadStats();
     }
@@ -82,14 +82,18 @@ public partial class StatisticsView : UserControl
 
     private async Task LoadStats()
     {
-        var from = DtpFrom.SelectedDate ?? DateTime.Today.AddDays(-7);
-        var to = DtpTo.SelectedDate ?? DateTime.Today.AddDays(1);
-        _rangeFrom = from;
-        _rangeTo = to;
+        var fromDay = (DtpFrom.SelectedDate ?? DateTime.Today.AddDays(-90)).Date;
+        var toDay = (DtpTo.SelectedDate ?? DateTime.Today).Date;
+        if (toDay < fromDay)
+            (fromDay, toDay) = (toDay, fromDay);
 
-        var txs = (await _tx.GetByDateRange(from, to)).ToList();
-        var sess = (await _sessions.GetByDateRange(from, to)).ToList();
-        var sal = (await _sales.GetByDateRange(from, to)).ToList();
+        var rangeEndExclusive = toDay.AddDays(1);
+        _rangeFrom = fromDay;
+        _rangeTo = toDay;
+
+        var txs = (await _tx.GetByDateRange(fromDay, rangeEndExclusive)).ToList();
+        var sess = (await _sessions.GetByDateRange(fromDay, rangeEndExclusive)).ToList();
+        var sal = (await _sales.GetByDateRange(fromDay, rangeEndExclusive)).ToList();
         _lastTxs = txs;
         _lastSales = sal;
 
@@ -119,27 +123,31 @@ public partial class StatisticsView : UserControl
         _summaryForExport["СБП"] = $"{sbp:F2}";
         _summaryForExport["Количество_сессий"] = sess.Count.ToString(CultureInfo.InvariantCulture);
 
-        RebuildCharts(from, to, txs, sal, sessionPay, shop, deposits);
+        RebuildCharts(fromDay, toDay, txs, sal, sessionPay, shop, deposits);
 
-        var shifts = (await _shifts.GetAll()).Where(s => s.StartTime >= from && s.StartTime < to).ToList();
+        var shifts = (await _shifts.GetByStartTimeRange(fromDay, rangeEndExclusive)).ToList();
         var rows = new List<ShiftGridRow>();
         foreach (var sh in shifts)
         {
             var d = await _shifts.GetShiftWithRevenue(sh.Id);
+            var dep = d.TotalRevenue;
+            var shopR = d.ShopRevenue;
             rows.Add(new ShiftGridRow(
                 sh.Id,
                 sh.AdminName ?? "—",
-                sh.StartTime.ToString("dd.MM HH:mm"),
-                sh.EndTime?.ToString("dd.MM HH:mm") ?? "Активна",
+                sh.StartTime.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture),
+                sh.EndTime?.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture) ?? "Активна",
                 sh.Duration,
-                $"{d.TotalRevenue:N0}₽"));
+                $"{dep:N0} ₽",
+                $"{shopR:N0} ₽",
+                $"{dep + shopR:N0} ₽"));
         }
 
         _lastShifts = rows;
         GridShifts.ItemsSource = rows;
     }
 
-    private void RebuildCharts(DateTime from, DateTime to, List<Transaction> txs, List<ProductSale> sal,
+    private void RebuildCharts(DateTime fromDay, DateTime toDayInclusive, List<Transaction> txs, List<ProductSale> sal,
         double totalSession, double totalShop, double totalDeposits)
     {
         DailyChartPanel.Children.Clear();
@@ -152,7 +160,7 @@ public partial class StatisticsView : UserControl
         DailyChartPanel.Children.Add(BuildLegend(brSess, brShop, brDep));
 
         var daily = new Dictionary<DateTime, (double sess, double shop, double dep)>();
-        for (var d = from.Date; d < to.Date; d = d.AddDays(1))
+        for (var d = fromDay; d <= toDayInclusive; d = d.AddDays(1))
             daily[d] = (0, 0, 0);
 
         foreach (var t in txs)
@@ -337,7 +345,7 @@ public partial class StatisticsView : UserControl
             sb.AppendLine();
             sb.AppendLine("По дням;Сессии;Магазин;Пополнения;Итого день");
 
-            for (var d = _rangeFrom.Date; d < _rangeTo.Date; d = d.AddDays(1))
+            for (var d = _rangeFrom; d <= _rangeTo; d = d.AddDays(1))
             {
                 double sess = 0, shop = 0, dep = 0;
                 foreach (var t in _lastTxs.Where(x => x.CreatedAt.Date == d))
@@ -353,7 +361,7 @@ public partial class StatisticsView : UserControl
             }
 
             sb.AppendLine();
-            sb.AppendLine("ID;Администратор;Начало;Конец;Длительность;Выручка");
+            sb.AppendLine("ID;Администратор;Начало;Конец;Длительность;Пополнения;Магазин;Всего");
             foreach (var r in _lastShifts)
                 sb.AppendLine(CsvLine(
                     r.Id.ToString(CultureInfo.InvariantCulture),
@@ -361,7 +369,9 @@ public partial class StatisticsView : UserControl
                     r.Start,
                     r.End,
                     r.Duration,
-                    r.Revenue));
+                    r.Deposits,
+                    r.Shop,
+                    r.Total));
 
             File.WriteAllText(dlg.FileName, sb.ToString(), new UTF8Encoding(true));
             MessageBox.Show($"Файл сохранён:\n{dlg.FileName}", "Экспорт CSV", MessageBoxButton.OK, MessageBoxImage.Information);

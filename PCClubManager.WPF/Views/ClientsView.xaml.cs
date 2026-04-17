@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using PCClubManager.WPF.Data.Repositories;
+using PCClubManager.WPF.Helpers;
 using PCClubManager.WPF.Models;
 using PCClubManager.WPF.Services;
 
@@ -203,7 +204,7 @@ public partial class ClientsView : UserControl
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(TxtNewPass.Password),
                 Role = UserRole.Client,
                 FullName = TxtNewName.Text.Trim(),
-                Phone = TxtNewPhone.Text.Trim()
+                Phone = PhoneMaskHelper.ToStorage(TxtNewPhone.Text)
             });
             TxtNewLogin.Clear();
             TxtNewPass.Clear();
